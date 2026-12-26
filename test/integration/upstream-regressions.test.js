@@ -1,15 +1,11 @@
-const { describe, beforeEach, afterEach, it } = require("node:test");
+const { describe, beforeEach, it } = require("node:test");
 const assert = require("node:assert/strict");
 describe("AutoHotkey upstream parser regressions", () => {
   let editor;
 
-  beforeEach(async () => {
-    await lumine.packages.activatePackage("language-ahkpp");
-    editor = await lumine.workspace.open();
-    editor.setGrammar(lumine.grammars.grammarForScopeName("source.ahk"));
+  beforeEach(async (t) => {
+    editor = await globalThis.grammarFixtures.open(t, "language-ahkpp", "source.ahk");
   });
-
-  afterEach(() => editor?.destroy());
 
   it("keeps every scoped declaration in its own declarator", async () => {
     editor.setText("global first := 1, second := 2, third\n");
