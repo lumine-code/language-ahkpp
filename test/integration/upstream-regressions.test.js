@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("AutoHotkey upstream parser regressions", () => {
   let editor;
 
@@ -11,14 +13,15 @@ describe("AutoHotkey upstream parser regressions", () => {
 
   it("keeps every scoped declaration in its own declarator", async () => {
     editor.setText("global first := 1, second := 2, third\n");
-    expect(await editor.whenGrammarSettled()).toBe(true);
+    assert.equal(await editor.whenGrammarSettled(), true);
     const root = editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => !node.parent);
-    expect(root.hasError).toBe(false);
-    expect(
+    assert.equal(root.hasError, false);
+    assert.deepEqual(
       root
         .descendantsOfType("variable_declarator")
         .map((node) => node.childForFieldName("name").text),
-    ).toEqual(["first", "second", "third"]);
+      ["first", "second", "third"],
+    );
   });
 
   it("keeps directive comments inside array and object literals", async () => {
@@ -26,11 +29,11 @@ describe("AutoHotkey upstream parser regressions", () => {
       "values := [\n  ;@region Values\n  1, rest* ;@endregion\n]\n" +
         "point := {\n  ;@region Point\n  x: 1, ;@endregion\n}\n",
     );
-    expect(await editor.whenGrammarSettled()).toBe(true);
+    assert.equal(await editor.whenGrammarSettled(), true);
     const root = editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => !node.parent);
-    expect(root.hasError).toBe(false);
-    expect(root.descendantsOfType("directive_comment").length).toBe(4);
-    expect(root.descendantsOfType("array_expansion_operation")[0].text).toBe("rest*");
-    expect(root.descendantsOfType("object_literal_member")[0].text).toBe("x: 1");
+    assert.equal(root.hasError, false);
+    assert.equal(root.descendantsOfType("directive_comment").length, 4);
+    assert.equal(root.descendantsOfType("array_expansion_operation")[0].text, "rest*");
+    assert.equal(root.descendantsOfType("object_literal_member")[0].text, "x: 1");
   });
 });

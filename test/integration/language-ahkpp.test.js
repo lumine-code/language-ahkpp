@@ -1,3 +1,5 @@
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("language-ahkpp", () => {
   beforeEach(async () => {
     await lumine.packages.activatePackage("language-ahkpp");
@@ -6,31 +8,31 @@ describe("language-ahkpp", () => {
   it("loads a single AutoHotkey grammar", () => {
     const grammar = lumine.grammars.grammarForScopeName("source.ahk");
 
-    expect(grammar).toBeTruthy();
-    expect(grammar.name).toBe("AutoHotkey");
-    expect(grammar.type).toBe("tree-sitter");
-    expect(lumine.grammars.grammarForScopeName("source.ahk1")).toBeFalsy();
-    expect(lumine.grammars.grammarForScopeName("source.ahk2")).toBeFalsy();
+    assert.ok(grammar);
+    assert.equal(grammar.name, "AutoHotkey");
+    assert.equal(grammar.type, "tree-sitter");
+    assert.ok(!lumine.grammars.grammarForScopeName("source.ahk1"));
+    assert.ok(!lumine.grammars.grammarForScopeName("source.ahk2"));
   });
 
   it("selects AutoHotkey for every .ahk file", () => {
     const withoutRequires = lumine.grammars.selectGrammar("legacy.ahk", "MsgBox, Hello\n");
     const withRequires = lumine.grammars.selectGrammar("script.ahk", "#Requires AutoHotkey v2.0\n");
 
-    expect(withoutRequires.scopeName).toBe("source.ahk");
-    expect(withRequires.scopeName).toBe("source.ahk");
+    assert.equal(withoutRequires.scopeName, "source.ahk");
+    assert.equal(withRequires.scopeName, "source.ahk");
   });
 
   describe("scoped settings", () => {
     it("indents the body of a block", async () => {
       const editor = await lumine.workspace.open("script.ahk");
-      expect(editor.getGrammar().scopeName).toBe("source.ahk");
+      assert.equal(editor.getGrammar().scopeName, "source.ahk");
 
       editor.setText('if (x) {\nMsgBox "Hello"\n}');
       await editor.languageMode.ready;
       editor.autoIndentBufferRows(0, editor.getLineCount() - 1);
-      expect(editor.lineTextForBufferRow(1)).toBe('  MsgBox "Hello"');
-      expect(editor.lineTextForBufferRow(2)).toBe("}");
+      assert.equal(editor.lineTextForBufferRow(1), '  MsgBox "Hello"');
+      assert.equal(editor.lineTextForBufferRow(2), "}");
     });
 
     it("comments a line with a semicolon", async () => {
@@ -38,7 +40,7 @@ describe("language-ahkpp", () => {
       editor.setText('MsgBox "Hello"');
       await editor.languageMode.ready;
       editor.toggleLineCommentsForBufferRows(0, 0);
-      expect(editor.lineTextForBufferRow(0)).toBe('; MsgBox "Hello"');
+      assert.equal(editor.lineTextForBufferRow(0), '; MsgBox "Hello"');
     });
   });
 });

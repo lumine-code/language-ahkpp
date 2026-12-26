@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { Point } = require("lumine");
@@ -34,8 +36,11 @@ describe("AutoHotkey highlight query locality", () => {
 
     for (const name of ["first", "second", "third", "rest"]) {
       const column = editor.lineTextForBufferRow(0).indexOf(name);
-      expect(editor.scopeDescriptorForBufferPosition([0, column]).getScopesArray()).toContain(
-        "variable.parameter.ahk",
+      assert.ok(
+        editor
+          .scopeDescriptorForBufferPosition([0, column])
+          .getScopesArray()
+          .includes("variable.parameter.ahk"),
       );
     }
     for (const [row, name] of [
@@ -43,8 +48,11 @@ describe("AutoHotkey highlight query locality", () => {
       [2, "empty"],
     ]) {
       const column = editor.lineTextForBufferRow(row).indexOf(name);
-      expect(editor.scopeDescriptorForBufferPosition([row, column]).getScopesArray()).not.toContain(
-        "variable.parameter.ahk",
+      assert.ok(
+        !editor
+          .scopeDescriptorForBufferPosition([row, column])
+          .getScopesArray()
+          .includes("variable.parameter.ahk"),
       );
     }
   });
@@ -57,23 +65,24 @@ describe("AutoHotkey highlight query locality", () => {
     lines.push(") {", "}");
     await setUp(lines.join("\r\n"));
 
-    expect(editor.languageMode.tree.rootNode.hasError).toBe(false);
+    assert.equal(editor.languageMode.tree.rootNode.hasError, false);
     const captures = await capturesForRows(3000, 3006);
-    expect(captures.length).toBeLessThanOrEqual(32);
+    assert.ok(captures.length <= 32);
     const parameters = captures.filter((capture) => capture.name === "variable.parameter.ahk");
-    expect(parameters.length).toBe(6);
-    expect(
+    assert.equal(parameters.length, 6);
+    assert.equal(
       parameters.every(
         (capture) =>
           capture.node.startPosition.row >= 3000 && capture.node.startPosition.row < 3006,
       ),
-    ).toBe(true);
+      true,
+    );
 
     const query = fs.readFileSync(
-      path.join(__dirname, "..", "grammars", "autohotkey-highlights.scm"),
+      path.join(__dirname, "../..", "grammars", "autohotkey-highlights.scm"),
       "utf8",
     );
-    expect(query).not.toContain("(param_sequence (identifier)");
-    expect(query).toContain("(#is? test.childOfType param_sequence)");
+    assert.ok(!query.includes("(param_sequence (identifier)"));
+    assert.ok(query.includes("(#is? test.childOfType param_sequence)"));
   });
 });
